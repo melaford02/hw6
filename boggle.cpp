@@ -1,3 +1,5 @@
+//pasted from vs code to run tests
+
 #ifndef RECCHECK
 #include <iostream>
 #include <vector>
@@ -82,18 +84,55 @@ std::set<std::string> boggle(const std::set<std::string>& dict, const std::set<s
 	{
 		for(unsigned int j=0;j<board.size();j++)
 		{
-			boggleHelper(dict, prefix, board, "", result, i, j, 0, 1);
-			boggleHelper(dict, prefix, board, "", result, i, j, 1, 0);
-			boggleHelper(dict, prefix, board, "", result, i, j, 1, 1);
+      std::set<std::pair<unsigned int, unsigned int> > visited;
+			boggleHelper(dict, prefix, board, "", result, i, j, 0, 1, visited);
+
+      visited.clear();
+			boggleHelper(dict, prefix, board, "", result, i, j, 1, 0, visited);
+
+      visited.clear();
+			boggleHelper(dict, prefix, board, "", result, i, j, 1, 1, visited);
 		}
 	}
 	
 	return result;
 }
 
-bool boggleHelper(const std::set<std::string>& dict, const std::set<std::string>& prefix, const std::vector<std::vector<char> >& board, 
-								   std::string word, std::set<std::string>& result, unsigned int r, unsigned int c, int dr, int dc)
+bool boggleHelper(const std::set<std::string>& dict, const std::set<std::string>& prefix, const std::vector<std::vector<char> >& board,
+std::string word, std::set<std::string>& result, unsigned int r, unsigned int c, int dr, int dc,
+std::set<std::pair<unsigned int, unsigned int> >& visited)
 {
-//add your solution here!
+    if(r >= board.size() || c >= board.size()) {
+        return false;
+    }
 
+  std::pair<unsigned int, unsigned int> currentPos = std::make_pair(r,c);
+  if(visited.find(currentPos) != visited.end()){
+    return false;
+  }
+
+    word += board[r][c];
+
+    if(prefix.find(word) == prefix.end() && dict.find(word) == dict.end()) {
+        return false;
+    }
+
+    visited.insert(currentPos);
+
+    bool foundLonger = false;
+
+    unsigned int nr = r + dr;
+    unsigned int nc = c + dc;
+
+    if(nr < board.size() && nc < board.size()) {
+        foundLonger = boggleHelper(dict, prefix, board, word, result, nr, nc, dr, dc, visited);
+    }
+//backtrack
+  visited.erase(currentPos);
+    if(!foundLonger && dict.find(word) != dict.end()) {
+        result.insert(word);
+        return true;
+    }
+
+    return foundLonger;
 }
